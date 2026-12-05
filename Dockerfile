@@ -7,6 +7,7 @@ COPY football_web.cpp .
 RUN g++ -std=c++17 -O2 -Wall -Wextra -o /football_web football_web.cpp
 
 FROM ubuntu:24.04
+COPY --from=build /football_web /football_web
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libstdc++6 \
     && rm -rf /var/lib/apt/lists/*
