@@ -409,6 +409,7 @@ static string tierBadge(const string& tier) {
 // ============================================================================
 static const vector<string> FORMATION = {"GK", "LB", "CB1", "CB2", "RB", "CM1", "CM2", "CM3", "LW", "ST", "RW"};
 static mt19937 gRng(random_device{}() ^ (unsigned)time(nullptr));
+
 class Database {
 public:
     vector<Footballer*> players;
@@ -493,13 +494,130 @@ public:
                     {"Ousmane Dembele", 85, "Normal"}, {"Raphinha", 84, "Normal"},
                     {"Antony", 78, "Mid"}, {"Adama Traore", 75, "Mid"}}}
         };
-        for (const auto& g : d)
-            for (const auto& p : g.players) {
-                if (get<2>(p) == "Legend")
-                    players.push_back(new LegendFootballer(nextId++, get<0>(p), g.pos, get<1>(p), 5.0));
-                else
-                    players.push_back(new Footballer(nextId++, get<0>(p), g.pos, get<1>(p), get<2>(p)));
-            }
+
+        // 190 more real players -> 300 total. Same tier balance as the original pool
+        // (20% Legend / 30% Good / 30% Normal / 20% Mid = 60 / 90 / 90 / 60).
+        vector<SeedData> extra = {
+            {"GK", {{"Iker Casillas", 95, "Legend"}, {"Oliver Kahn", 94, "Legend"},
+                    {"Peter Schmeichel", 93, "Legend"}, {"Dino Zoff", 93, "Legend"},
+                    {"Manuel Neuer", 90, "Good"}, {"Jan Oblak", 89, "Good"},
+                    {"Marc-Andre ter Stegen", 88, "Good"}, {"Gianluigi Donnarumma", 88, "Good"},
+                    {"Emiliano Martinez", 87, "Good"},
+                    {"David Raya", 86, "Normal"}, {"Gregor Kobel", 85, "Normal"},
+                    {"Yassine Bounou", 85, "Normal"}, {"Diogo Costa", 85, "Normal"},
+                    {"Yann Sommer", 84, "Normal"},
+                    {"Hugo Lloris", 79, "Mid"}, {"Kepa Arrizabalaga", 78, "Mid"},
+                    {"Robert Sanchez", 75, "Mid"}}},
+            {"LB", {{"Giacinto Facchetti", 94, "Legend"}, {"Marcelo", 93, "Legend"},
+                    {"Nilton Santos", 93, "Legend"},
+                    {"Alex Grimaldo", 87, "Good"}, {"Federico Dimarco", 87, "Good"},
+                    {"Nuno Mendes", 86, "Good"}, {"Jordi Alba", 86, "Good"},
+                    {"Alejandro Balde", 86, "Good"},
+                    {"Lucas Hernandez", 85, "Normal"}, {"Alex Sandro", 83, "Normal"},
+                    {"Destiny Udogie", 83, "Normal"}, {"Marcos Acuna", 81, "Normal"},
+                    {"Ian Maatsen", 81, "Normal"},
+                    {"Sergio Reguilon", 76, "Mid"}, {"Ben Davies", 76, "Mid"},
+                    {"Ryan Sessegnon", 74, "Mid"}, {"Junior Firpo", 73, "Mid"}}},
+            {"CB1", {{"Franco Baresi", 96, "Legend"}, {"Bobby Moore", 94, "Legend"},
+                     {"Carles Puyol", 94, "Legend"},
+                     {"Alessandro Bastoni", 88, "Good"}, {"Gabriel Magalhaes", 88, "Good"},
+                     {"Josko Gvardiol", 87, "Good"}, {"Kim Min-jae", 86, "Good"},
+                     {"Milan Skriniar", 86, "Good"}, {"Pau Cubarsi", 86, "Good"},
+                     {"Ibrahima Konate", 86, "Normal"}, {"Nico Schlotterbeck", 84, "Normal"},
+                     {"Micky van de Ven", 84, "Normal"}, {"Levi Colwill", 82, "Normal"},
+                     {"Evan Ndicka", 82, "Normal"},
+                     {"Chris Smalling", 77, "Mid"}, {"Joel Matip", 77, "Mid"},
+                     {"Tyrone Mings", 76, "Mid"}}},
+            {"CB2", {{"John Terry", 94, "Legend"}, {"Gaetano Scirea", 94, "Legend"},
+                     {"Rio Ferdinand", 93, "Legend"},
+                     {"Raphael Varane", 88, "Good"}, {"Gleison Bremer", 87, "Good"},
+                     {"Jonathan Tah", 87, "Good"}, {"Kalidou Koulibaly", 86, "Good"},
+                     {"Mats Hummels", 86, "Good"},
+                     {"Marc Guehi", 85, "Normal"}, {"Lisandro Martinez", 84, "Normal"},
+                     {"Benjamin Pavard", 83, "Normal"}, {"Wesley Fofana", 82, "Normal"},
+                     {"Jarrad Branthwaite", 82, "Normal"}, {"Ezri Konsa", 82, "Normal"},
+                     {"Lewis Dunk", 78, "Mid"}, {"Victor Lindelof", 77, "Mid"},
+                     {"Jan Vertonghen", 76, "Mid"}}},
+            {"RB", {{"Dani Alves", 95, "Legend"}, {"Djalma Santos", 94, "Legend"},
+                    {"Javier Zanetti", 93, "Legend"},
+                    {"Joao Cancelo", 87, "Good"}, {"Pedro Porro", 86, "Good"},
+                    {"Denzel Dumfries", 86, "Good"}, {"Jeremie Frimpong", 86, "Good"},
+                    {"Jurrien Timber", 86, "Good"},
+                    {"Ben White", 84, "Normal"}, {"Diogo Dalot", 83, "Normal"},
+                    {"Noussair Mazraoui", 83, "Normal"}, {"Vanderson", 82, "Normal"},
+                    {"Nahuel Molina", 82, "Normal"},
+                    {"Kieran Trippier", 79, "Mid"}, {"Ricardo Pereira", 77, "Mid"},
+                    {"Serge Aurier", 75, "Mid"}, {"Djed Spence", 73, "Mid"}}},
+            {"CM1", {{"Michel Platini", 95, "Legend"}, {"Bobby Charlton", 94, "Legend"},
+                     {"Frank Lampard", 93, "Legend"}, {"Patrick Vieira", 93, "Legend"},
+                     {"Joshua Kimmich", 89, "Good"}, {"Declan Rice", 88, "Good"},
+                     {"Bruno Fernandes", 88, "Good"}, {"Florian Wirtz", 88, "Good"},
+                     {"Alexis Mac Allister", 87, "Good"},
+                     {"Ilkay Gundogan", 86, "Normal"}, {"Dominik Szoboszlai", 85, "Normal"},
+                     {"Sandro Tonali", 84, "Normal"}, {"Teun Koopmeiners", 84, "Normal"},
+                     {"Marcel Sabitzer", 82, "Normal"},
+                     {"Christian Eriksen", 79, "Mid"}, {"Jorginho", 78, "Mid"},
+                     {"Naby Keita", 75, "Mid"}, {"Jesse Lingard", 74, "Mid"}}},
+            {"CM2", {{"Zico", 95, "Legend"}, {"Paul Scholes", 94, "Legend"},
+                     {"Sergio Busquets", 93, "Legend"}, {"Clarence Seedorf", 93, "Legend"},
+                     {"Vitinha", 88, "Good"}, {"Martin Zubimendi", 87, "Good"},
+                     {"Aurelien Tchouameni", 87, "Good"}, {"Marco Verratti", 87, "Good"},
+                     {"Casemiro", 86, "Good"},
+                     {"Moises Caicedo", 85, "Normal"}, {"Joao Neves", 85, "Normal"},
+                     {"Ryan Gravenberch", 84, "Normal"}, {"Warren Zaire-Emery", 82, "Normal"},
+                     {"Edson Alvarez", 82, "Normal"}, {"Manuel Ugarte", 80, "Normal"},
+                     {"Jordan Henderson", 77, "Mid"}, {"James Ward-Prowse", 77, "Mid"},
+                     {"Idrissa Gana Gueye", 76, "Mid"}}},
+            {"CM3", {{"Diego Maradona", 98, "Legend"}, {"Kaka", 94, "Legend"},
+                     {"Ruud Gullit", 94, "Legend"},
+                     {"Hakan Calhanoglu", 87, "Good"}, {"Dani Olmo", 87, "Good"},
+                     {"Gavi", 86, "Good"}, {"Granit Xhaka", 86, "Good"},
+                     {"Mikel Merino", 86, "Good"},
+                     {"Julian Brandt", 83, "Normal"}, {"Conor Gallagher", 82, "Normal"},
+                     {"Leandro Paredes", 81, "Normal"}, {"Kobbie Mainoo", 80, "Normal"},
+                     {"Giovani Lo Celso", 80, "Normal"},
+                     {"Mason Mount", 79, "Mid"}, {"Dani Ceballos", 78, "Mid"},
+                     {"Philippe Coutinho", 77, "Mid"}, {"Donny van de Beek", 75, "Mid"}}},
+            {"LW", {{"Cristiano Ronaldo", 97, "Legend"}, {"George Best", 95, "Legend"},
+                    {"Rivaldo", 94, "Legend"}, {"Ryan Giggs", 93, "Legend"},
+                    {"Phil Foden", 89, "Good"}, {"Neymar", 88, "Good"},
+                    {"Sadio Mane", 87, "Good"}, {"Khvicha Kvaratskhelia", 87, "Good"},
+                    {"Leroy Sane", 86, "Good"},
+                    {"Kingsley Coman", 85, "Normal"}, {"Jeremy Doku", 84, "Normal"},
+                    {"Gabriel Martinelli", 84, "Normal"}, {"Anthony Gordon", 83, "Normal"},
+                    {"Alejandro Garnacho", 82, "Normal"},
+                    {"Marcus Rashford", 79, "Mid"}, {"Jadon Sancho", 78, "Mid"},
+                    {"Wilfried Zaha", 77, "Mid"}}},
+            {"ST", {{"Marco van Basten", 96, "Legend"}, {"Gerd Muller", 96, "Legend"},
+                    {"Alfredo Di Stefano", 95, "Legend"}, {"Romario", 94, "Legend"},
+                    {"Karim Benzema", 89, "Good"}, {"Viktor Gyokeres", 88, "Good"},
+                    {"Julian Alvarez", 87, "Good"}, {"Dusan Vlahovic", 86, "Good"},
+                    {"Marcus Thuram", 86, "Good"},
+                    {"Jonathan David", 84, "Normal"}, {"Ollie Watkins", 84, "Normal"},
+                    {"Gabriel Jesus", 83, "Normal"}, {"Darwin Nunez", 83, "Normal"},
+                    {"Ivan Toney", 83, "Normal"},
+                    {"Alvaro Morata", 79, "Mid"}, {"Anthony Martial", 76, "Mid"},
+                    {"Callum Wilson", 75, "Mid"}}},
+            {"RW", {{"Luis Figo", 95, "Legend"}, {"David Beckham", 93, "Legend"},
+                    {"Arjen Robben", 93, "Legend"},
+                    {"Cole Palmer", 88, "Good"}, {"Antoine Griezmann", 88, "Good"},
+                    {"Michael Olise", 87, "Good"}, {"Angel Di Maria", 87, "Good"},
+                    {"Nico Williams", 86, "Good"}, {"Riyad Mahrez", 86, "Good"},
+                    {"Christopher Nkunku", 84, "Normal"}, {"Bradley Barcola", 84, "Normal"},
+                    {"Xavi Simons", 83, "Normal"}, {"Federico Chiesa", 83, "Normal"},
+                    {"Takefusa Kubo", 83, "Normal"},
+                    {"Yannick Carrasco", 78, "Mid"}, {"Hakim Ziyech", 77, "Mid"},
+                    {"Callum Hudson-Odoi", 76, "Mid"}, {"Steven Bergwijn", 76, "Mid"}}}
+        };
+
+        for (const auto* pool : {&d, &extra})
+            for (const auto& g : *pool)
+                for (const auto& p : g.players) {
+                    if (get<2>(p) == "Legend")
+                        players.push_back(new LegendFootballer(nextId++, get<0>(p), g.pos, get<1>(p), 5.0));
+                    else
+                        players.push_back(new Footballer(nextId++, get<0>(p), g.pos, get<1>(p), get<2>(p)));
+                }
     }
 };
 
